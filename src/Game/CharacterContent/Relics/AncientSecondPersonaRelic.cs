@@ -74,9 +74,10 @@ public class AncientSecondPersonaRelic : CustomRelicModel
         var front = combatState.CreateCard(ModelDb.Card<FrontPersona>(), player);
         var back  = combatState.CreateCard(ModelDb.Card<BackPersona>(),  player);
         // 先古版：加入的两张牌已强化（Front+ / Back+）
-        front.UpgradeInternal();
+        // UpgradeInternal 走 Sts2Compat：v0.114 给它加了可选参，直调会把 dll 焊死在编译时那一版（gotchas #76）
+        Sts2Compat.UpgradeInternal(front);
         front.FinalizeUpgradeInternal();
-        back.UpgradeInternal();
+        Sts2Compat.UpgradeInternal(back);
         back.FinalizeUpgradeInternal();
 
         await Sts2Compat.AddGeneratedCardsToCombat(

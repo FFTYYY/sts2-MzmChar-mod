@@ -38,13 +38,13 @@
 
   <!-- BaseLib：社区 mod 框架，提供 CustomCharacterModel / CustomCardModel 等所有基类 + 自动注册。
        玩家需要在 Slay the Spire 2 mods 目录下安装 BaseLib mod。
-       版本范围 [3.3.0,)：3.3.0 是兼容 v0.107.1 vanilla 的版本，旧 BaseLib 在 v0.107.1 上崩
-       AdjustCustomMessageKeys + RelicCollectionTranspiler 两个 patch，多人游戏会炸。
+       版本范围 [3.4.9,)：对着哪个版本编译，dll 的程序集引用就要求玩家装 ≥ 这个版本（编译 3.4.8 时
+       清单却写 3.3.0，装旧 BaseLib 的玩家会在加载时崩）。所以编译版本 = MzmChar.json 的最低版本，一起改。
+       0.2.11 起是 3.4.9（游戏 v0.114 对应的 BaseLib，和 MzmAnthonyology 对齐）。
        NuGet 会优先选满足范围的最低版本，避免 build 出依赖 latest 而玩家本机装的是稍旧版本时
-       找不到 assembly 的崩溃 (System.IO.FileNotFoundException)。
-       玩家侧最低版本约束由 MzmChar.json 的 "dependencies" 字段声明（也是 3.3.0）。 -->
+       找不到 assembly 的崩溃 (System.IO.FileNotFoundException)。 -->
   <ItemGroup>
-    <PackageReference Include="Alchyr.Sts2.BaseLib" Version="[3.4.8,)" PrivateAssets="all" />
+    <PackageReference Include="Alchyr.Sts2.BaseLib" Version="[3.4.9,)" PrivateAssets="all" />
   </ItemGroup>
 
   <!-- 部署哪份 manifest 按 BETA define 切换。当前两份内容一致；保留双 manifest 骨架，

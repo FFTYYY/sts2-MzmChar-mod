@@ -44,6 +44,7 @@ public static class Sts2Compat
     private static readonly MethodInfo _modifyDamage;
     private static readonly MethodInfo _creatureDamage;
     private static readonly MethodInfo _cardExhaust;
+    private static readonly MethodInfo _upgradeInternal;
 
     static Sts2Compat()
     {
@@ -78,6 +79,12 @@ public static class Sts2Compat
         _cardExhaust = typeof(CardCmd).GetMethod("Exhaust",
             new[] { typeof(PlayerChoiceContext), typeof(CardModel), typeof(bool), typeof(bool) })
             ?? throw new InvalidOperationException("Sts2Compat init: CardCmd.Exhaust not found");
+
+        // CardModel.UpgradeInternal：v0.114 加了可选参 bool silent（() → (bool silent = false)）。
+        // 可选参只是编译期的写法，dll 里记的是完整参数表 —— 直调的 0.2.10 在 v0.114 上抛 MissingMethodException。两种都认。
+        _upgradeInternal = typeof(CardModel).GetMethod("UpgradeInternal", new[] { typeof(bool) })
+            ?? typeof(CardModel).GetMethod("UpgradeInternal", Type.EmptyTypes)
+            ?? throw new InvalidOperationException("Sts2Compat init: CardModel.UpgradeInternal not found");
     }
 
     // ============ 签名未变的 wrapper（直调，无版本分歧）============
@@ -128,6 +135,13 @@ public static class Sts2Compat
         bool causedByEthereal = false,
         bool skipVisuals = false)
         => (Task)_cardExhaust.Invoke(null, new object?[] { ctx, card, causedByEthereal, skipVisuals })!;
+
+    /// <summary>
+    /// CardModel.UpgradeInternal 版本兼容（v0.114 加了可选参 <c>bool silent</c>）。
+    /// 不跑钩子的直接升级；和原来的无参调用一样，触发 <c>Upgraded</c> 事件（silent = false）。
+    /// </summary>
+    public static void UpgradeInternal(CardModel card) =>
+        _upgradeInternal.Invoke(card, _upgradeInternal.GetParameters().Length == 1 ? new object[] { false } : null);
 
     public static Task<IReadOnlyList<CardPileAddResult>> AddGeneratedCardsToCombat(
         IEnumerable<CardModel> cards,
