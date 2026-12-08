@@ -53,7 +53,7 @@ public class MuEnsemble : MzmCharBaseCard
         {
             int baseCount = BaseCountUnupgraded + (card.IsUpgraded ? UpgradeBonus : 0);
             int total = baseCount + (card is MuEnsemble e ? e.PlayCount : 0);
-            BaseValue = total;                    // 让 {PerformCards}（不带 :diff()）也显示当前值
+            // 不写 BaseValue：它参与原版洗牌前排序（CardModel.CompareTo），只在本机刷新卡面时改它会让联机洗牌分歧（gotchas #77）
             EnchantedValue = BaseCountUnupgraded;      // 基线 = 1 → 升级 +1 / PlayCount 增长 都通过 :diff() 显绿
             PreviewValue = total;
         }

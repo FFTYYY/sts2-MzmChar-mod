@@ -50,7 +50,7 @@ public class MirrorDoll : MzmCharBaseCard
             int total = baseHits;
             if (card.Owner != null)
                 total = baseHits + CombatCounters.GetMutsumiCardsThisTurn(card.Owner);
-            BaseValue = total;            // 让 {ActualHits}（不带 :diff()）也显示当前值
+            // 不写 BaseValue：它参与原版洗牌前排序（CardModel.CompareTo），只在本机刷新卡面时改它会让联机洗牌分歧（gotchas #77）
             EnchantedValue = baseHits;    // diff 基线：原始攻击次数
             PreviewValue = total;         // 实际次数，比基线大→绿色
         }

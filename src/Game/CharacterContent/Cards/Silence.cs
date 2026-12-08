@@ -55,7 +55,7 @@ public class Silence : MzmCharBaseCard
                 int perMo = (int)card.DynamicVars["PerMo"].BaseValue;
                 total = BaseDraw + mo * perMo;
             }
-            BaseValue = total;            // 让 {ActualDraws}（不带 :diff()）也显示当前值
+            // 不写 BaseValue：它参与原版洗牌前排序（CardModel.CompareTo），只在本机刷新卡面时改它会让联机洗牌分歧（gotchas #77）
             EnchantedValue = BaseDraw;    // diff 基线 = 1
             PreviewValue = total;         // 实际值，比基线大→绿色
         }

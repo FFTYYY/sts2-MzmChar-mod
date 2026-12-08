@@ -45,7 +45,7 @@ public class Emptiness : MzmCharBaseCard
         UpdateDex();  // 确保 CurrentDex 跟 IncreasedDex 同步（初次构造默认 BaseDex）
         _vars = new List<DynamicVar>
         {
-            // 自定义 var：EnchantedValue 永远 = BaseDex（初始基线）；PreviewValue / BaseValue = CurrentDex
+            // 自定义 var：EnchantedValue 永远 = BaseDex（初始基线）；PreviewValue = CurrentDex（BaseValue 不动，见 gotchas #77）
             // → 卡描述用 {Dex:diff()}，CurrentDex > BaseDex 时绿色显示
             new GrowingDexVar(),
         };
@@ -58,7 +58,7 @@ public class Emptiness : MzmCharBaseCard
         public override void UpdateCardPreview(CardModel card, CardPreviewMode mode, Creature? target, bool runGlobalHooks)
         {
             int current = card is Emptiness e ? e.CurrentDex : BaseDex;
-            BaseValue = current;          // 让 {Dex}（不带 :diff()）也显示当前值
+            // 不写 BaseValue：它参与原版洗牌前排序（CardModel.CompareTo），只在本机刷新卡面时改它会让联机洗牌分歧（gotchas #77）
             EnchantedValue = BaseDex;     // diff 基线：初始就是 BaseDex
             PreviewValue = current;       // 当前显示的值。比 EnchantedValue 大→绿色
         }

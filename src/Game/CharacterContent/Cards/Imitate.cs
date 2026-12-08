@@ -30,7 +30,7 @@ public class Imitate : MzmCharBaseCard
     public override string PortraitPath => Art("imitate");
 
     // canonical-safe LambdaVar：卡组大全里 base.UpdateCardPreview 访问 card.Owner 抛
-    // CanonicalModelException → BaseValue 留在 base(name, 0) 的 0 → 显示 0。
+    // CanonicalModelException → PreviewValue 留在 base(name, 0) 的 0 → 显示 0。BaseValue 只在 ctor 里设（确定性），刷新卡面时不动它。
     // 本地子类：ctor 把三个值默认成 1；try/catch 兜住 canonical 异常；最后跟 1 取 max
     // 保证显示不低于 1（lambda 在「无攻击意图」分支返回 1，跟这个 floor 语义一致）
     private class MoDmgVar : LambdaVar
@@ -46,7 +46,6 @@ public class Imitate : MzmCharBaseCard
         {
             try { base.UpdateCardPreview(card, previewMode, target, runGlobalHooks); }
             catch { /* canonical card → 保持 ctor 默认的 1 */ }
-            if (BaseValue < 1m) BaseValue = 1m;
             if (PreviewValue < 1m) PreviewValue = 1m;
             if (EnchantedValue < 1m) EnchantedValue = 1m;
         }

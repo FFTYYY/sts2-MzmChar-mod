@@ -20,14 +20,16 @@ namespace MzmChar.Game;
 ///   - Damage: PreviewValue = Hook.ModifyDamage(lambda 值)（应用 Strength / Vulnerable / etc.）
 ///   - Block : PreviewValue = Hook.ModifyBlock(lambda 值)（应用 Dex / Frail / etc.）
 ///
-/// loc 里 "{Name}" 显示 PreviewValue（基于 ToString(IFormatProvider) 是 BaseValue 的反例 —
-/// 我们这里手动让 BaseValue==PreviewValue，这样 plain `{Name}` 也能显示 modifier-applied 值）。
-/// 用 ":diff()" 时也是从 PreviewValue 取。
+/// loc 里 plain "{Name}" 和 ":diff()" 都显示 PreviewValue（v0.113 起 DynamicVar.ToString 返回 (int)PreviewValue）。
+///
+/// **只写 PreviewValue / EnchantedValue，绝不写 BaseValue**（gotchas #77）：
+///   UpdateCardPreview 只在本机刷新卡面时调，两台机器调用时机不同；而 BaseValue 参与原版洗牌前的排序
+///   （CardModel.CompareTo 逐个比 DynamicVar 的 BaseValue），写了它 = 联机洗牌两边顺序不同 → State divergence。
+///   原版注释也写明 BaseValue 才是改游戏状态时用的值，PreviewValue 只用于显示。
 ///
 /// 用法：
 ///   new LambdaVar("MoTotalDmg", card => MuCards * Per, ModifierKind.Damage)
-///   OnPlay 用 (int)DynamicVars["MoTotalDmg"].BaseValue 拿到 modifier-applied 值（注意：是 modified 不是 base）
-///   如果你 OnPlay 想要 raw base，自己再算一遍。
+///   OnPlay **不要**读这个 var（它的值是显示用的、依赖本机刷新时机），按同样的公式在 OnPlay 里现算。
 /// </summary>
 public class LambdaVar : DynamicVar
 {
@@ -59,21 +61,16 @@ public class LambdaVar : DynamicVar
     {
         var raw = _calcWithTarget != null ? _calcWithTarget(card, target) : _calc!(card);
 
-        // 关键（IL-verified `DynamicVar`）：plain `{Name}` → ToString → IntValue → BaseValue
-        //   vanilla DamageVar 让 BaseValue 保持 raw、PreviewValue 装 modifier-applied，
-        //   因为 vanilla 卡都用 `{Damage:diff()}` 触发 ToHighlightedString → PreviewValue。
-        //   我们的 LambdaVar 常用 plain `{Name}`（FightForBody 的 MuActual/MoActual），
-        //   所以两值都设成 modifier-applied，让 plain 和 :diff() 都显示最终值。
+        // 只动显示用的两个值；BaseValue 保持构造时的值（两台机器一致），见类注释
         if (_kind == ModifierKind.None || card.Owner == null || card.CombatState == null)
         {
-            BaseValue = raw;
             EnchantedValue = raw;
             PreviewValue = raw;
             return;
         }
 
         var creature = card.Owner.Creature;
-        if (creature == null) { BaseValue = raw; EnchantedValue = raw; PreviewValue = raw; return; }
+        if (creature == null) { EnchantedValue = raw; PreviewValue = raw; return; }
 
         // EnchantedValue = raw (modifier 应用之前)，PreviewValue = modified
         // ToHighlightedString (IL-verified) 用 PreviewValue.CompareTo(EnchantedValue) 决定绿/红染色
@@ -95,7 +92,6 @@ public class LambdaVar : DynamicVar
             modified = Hook.ModifyBlock(
                 card.CombatState, creature, raw, ValueProp.Move, card, null, out _);
         }
-        BaseValue = modified;
         EnchantedValue = raw;
         PreviewValue = modified;
     }

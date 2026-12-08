@@ -66,7 +66,7 @@ public class Madness : MzmCharBaseCard
         public override void UpdateCardPreview(CardModel card, CardPreviewMode mode, Creature? target, bool runGlobalHooks)
         {
             int current = card is Madness m ? BaseGain + m.PlayCount : BaseGain;
-            BaseValue = current;
+            // 不写 BaseValue：它参与原版洗牌前排序（CardModel.CompareTo），只在本机刷新卡面时改它会让联机洗牌分歧（gotchas #77）
             EnchantedValue = BaseGain;
             PreviewValue = current;
         }
@@ -85,7 +85,7 @@ public class Madness : MzmCharBaseCard
             int baseDraw = CardsBaseUnupgraded + (card.IsUpgraded ? CardsUpgradeBonus : 0);
             int played = card is Madness m ? m.PlayCount : 0;
             int total = baseDraw + played;
-            BaseValue      = total;                  // 让 {Cards}（不带 :diff()）也显示当前值
+            // 不写 BaseValue：它参与原版洗牌前排序（CardModel.CompareTo），只在本机刷新卡面时改它会让联机洗牌分歧（gotchas #77）
             EnchantedValue = CardsBaseUnupgraded;    // 基线 = 2（未升级 base）→ 升级 +1 / PlayCount 增长 都通过 :diff() 显绿
             PreviewValue   = total;
         }

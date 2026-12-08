@@ -93,11 +93,11 @@ public class CryInRain : MzmCharBaseCard
     public override List<(string, string)>? Localization => LocManager.Instance.Language switch
     {
         "zhs" => new CardLoc("雨中流泪",
-            "本场战斗每切换过一次人格，本回合获得{StrPerSwitch:diff()}点[gold]力量[/gold]（{StrTotal}力量）。\n" +
+            "本场战斗每切换过一次人格，本回合获得{StrPerSwitch:diff()}点[gold]力量[/gold]（{StrTotal:diff()}力量）。\n" +
             "{MuSec}{MuOpen}小睦{MuClose}：施加{VulnerablePower}层[gold]易伤[/gold]。[gold]进入小墨[/gold]。{MuSecEnd}\n" +
             "{MoSec}{MoOpen}小墨{MoClose}：造成{Damage:diff()}点伤害。{MoSecEnd}"),
         _ => new CardLoc("Crying in the Rain",
-            "Per persona switch this combat, gain {StrPerSwitch:diff()} [gold]Strength[/gold] this turn (total {StrTotal}).\n" +
+            "Per persona switch this combat, gain {StrPerSwitch:diff()} [gold]Strength[/gold] this turn (total {StrTotal:diff()}).\n" +
             "{MuSec}{MuOpen}Mu{MuClose}: Apply {VulnerablePower} [gold]Vulnerable[/gold]; [gold]Enter Mo[/gold].{MuSecEnd}\n" +
             "{MoSec}{MoOpen}Mo{MoClose}: Deal {Damage:diff()} damage.{MoSecEnd}"),
     };

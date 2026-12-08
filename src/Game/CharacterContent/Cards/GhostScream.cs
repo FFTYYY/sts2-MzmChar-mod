@@ -92,10 +92,10 @@ public class GhostScream : MzmCharBaseCard
     public override List<(string, string)>? Localization => LocManager.Instance.Language switch
     {
         "zhs" => new CardLoc("鬼叫",
-            "{MuSec}{MuOpen}小睦{MuClose}：获得{MuActualVigor}点[gold]活力[/gold]。你每有4点[gold]活力[/gold]，就额外获得{MuVigorBlock}点[gold]活力[/gold]。{MuSecEnd}\n" +
+            "{MuSec}{MuOpen}小睦{MuClose}：获得{MuActualVigor:diff()}点[gold]活力[/gold]。你每有4点[gold]活力[/gold]，就额外获得{MuVigorBlock}点[gold]活力[/gold]。{MuSecEnd}\n" +
             "{MoSec}{MoOpen}小墨{MoClose}：造成{Damage:diff()}点伤害。施加{WeakPower}层[gold]虚弱[/gold]。{MoSecEnd}"),
         _ => new CardLoc("Ghost Scream",
-            "{MuSec}{MuOpen}Mu{MuClose}: Gain {MuActualVigor} [gold]Vigor[/gold]. For every 4 [gold]Vigor[/gold] you have, gain {MuVigorBlock} additional [gold]Vigor[/gold].{MuSecEnd}\n" +
+            "{MuSec}{MuOpen}Mu{MuClose}: Gain {MuActualVigor:diff()} [gold]Vigor[/gold]. For every 4 [gold]Vigor[/gold] you have, gain {MuVigorBlock} additional [gold]Vigor[/gold].{MuSecEnd}\n" +
             "{MoSec}{MoOpen}Mo{MoClose}: Deal {Damage:diff()} damage; apply {WeakPower} [gold]Weak[/gold].{MoSecEnd}"),
     };
 }
